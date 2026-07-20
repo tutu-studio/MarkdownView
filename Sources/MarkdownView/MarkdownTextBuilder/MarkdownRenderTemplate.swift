@@ -125,13 +125,27 @@ public final class MarkdownRenderTemplate {
             switch placement.attachment {
             case let .code(code):
                 let codeView = viewProvider.acquireCodeView()
-                codeView.setPreparedContent(
-                    code.content,
-                    language: code.language,
-                    highlightMap: code.highlightMap,
-                    renderedText: code.renderedText,
-                    theme: theme
+                let highlightKey = CodeHighlighter.current.key(
+                    for: code.content,
+                    language: code.language
                 )
+                let resolvedHighlightMap = content.highlightMaps[highlightKey]
+                    ?? CodeHighlighter.current.cachedHighlightMap(for: highlightKey)
+                    ?? code.highlightMap
+                if resolvedHighlightMap == code.highlightMap {
+                    codeView.setPreparedContent(
+                        code.content,
+                        language: code.language,
+                        highlightMap: code.highlightMap,
+                        renderedText: code.renderedText,
+                        theme: theme
+                    )
+                } else {
+                    codeView.theme = theme
+                    codeView.language = code.language
+                    codeView.highlightMap = resolvedHighlightMap
+                    codeView.content = code.content
+                }
                 contextView = codeView
             case let .table(table):
                 let tableView = viewProvider.acquireTableView()
