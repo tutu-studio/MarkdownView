@@ -29,6 +29,10 @@ struct MarkdownRenderTemplateTests {
 
         #expect(target.currentRenderTemplate === template)
         #expect(target.textLabelView.attributedText.string == expectedText)
+        let sourceSize = source.boundingSize(for: 420)
+        let targetSize = target.boundingSize(for: 420)
+        #expect(abs(sourceSize.width - targetSize.width) < 0.001)
+        #expect(abs(sourceSize.height - targetSize.height) < 0.001)
         #expect(target.contextViews.count == 2)
         #expect(target.contextViews.map(ObjectIdentifier.init) != sourceControlIDs)
         #expect(target.contextViews[0] is CodeView)
