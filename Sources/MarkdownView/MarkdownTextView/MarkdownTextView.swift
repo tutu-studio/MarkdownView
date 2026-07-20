@@ -34,6 +34,10 @@ import MarkdownParser
         /// Scroll view used for auto-scrolling while the user drags a text selection.
         public weak var trackedScrollView: UIScrollView?
 
+        /// Immutable structure produced by the latest full render, if that content
+        /// supports prepared rendering.
+        public internal(set) var currentRenderTemplate: MarkdownRenderTemplate?
+
         var contextViews: [UIView] = []
         var cancellables = Set<AnyCancellable>()
         let contentSubject = CurrentValueSubject<MarkdownContent, Never>(.init())
@@ -84,10 +88,19 @@ import MarkdownParser
 
         /// Replaces the displayed content immediately, bypassing the update throttle.
         public func setContentImmediately(_ content: MarkdownContent) {
+            setContentImmediately(content, using: nil)
+        }
+
+        /// Replaces the displayed content using immutable prepared structure when
+        /// it belongs to the supplied content and current theme.
+        public func setContentImmediately(
+            _ content: MarkdownContent,
+            using template: MarkdownRenderTemplate?
+        ) {
             assert(Thread.isMainThread)
             resetCombine()
             contentSubject.send(content)
-            use(content)
+            use(content, renderTemplate: template)
             setupCombine()
         }
 
@@ -154,6 +167,10 @@ import MarkdownParser
         /// Scroll view used for auto-scrolling while the user drags a text selection.
         public weak var trackedScrollView: NSScrollView?
 
+        /// Immutable structure produced by the latest full render, if that content
+        /// supports prepared rendering.
+        public internal(set) var currentRenderTemplate: MarkdownRenderTemplate?
+
         var contextViews: [NSView] = []
         var cancellables = Set<AnyCancellable>()
         let contentSubject = CurrentValueSubject<MarkdownContent, Never>(.init())
@@ -214,10 +231,19 @@ import MarkdownParser
 
         /// Replaces the displayed content immediately, bypassing the update throttle.
         public func setContentImmediately(_ content: MarkdownContent) {
+            setContentImmediately(content, using: nil)
+        }
+
+        /// Replaces the displayed content using immutable prepared structure when
+        /// it belongs to the supplied content and current theme.
+        public func setContentImmediately(
+            _ content: MarkdownContent,
+            using template: MarkdownRenderTemplate?
+        ) {
             assert(Thread.isMainThread)
             resetCombine()
             contentSubject.send(content)
-            use(content)
+            use(content, renderTemplate: template)
             setupCombine()
         }
 

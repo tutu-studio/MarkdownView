@@ -39,13 +39,16 @@ extension MarkdownTextView {
         }
     }
 
-    func use(_ content: MarkdownContent) {
+    func use(
+        _ content: MarkdownContent,
+        renderTemplate: MarkdownRenderTemplate? = nil
+    ) {
         assert(Thread.isMainThread)
         self.content = content
         // due to a bug in model gemini-flash
         // there might be a large of unknown empty whitespace inside the table
         // thus we hereby call the autoreleasepool to avoid large memory consumption
-        autoreleasepool { updateTextExecute() }
+        autoreleasepool { updateTextExecute(using: renderTemplate) }
 
         #if canImport(UIKit)
             layoutIfNeeded()

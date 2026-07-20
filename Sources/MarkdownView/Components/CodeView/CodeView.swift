@@ -38,8 +38,19 @@ import Litext
             }
         }
 
+        private var preparedTextForNextContentUpdate: NSAttributedString?
+
         var content: String = "" {
             didSet {
+                if let preparedText = preparedTextForNextContentUpdate {
+                    preparedTextForNextContentUpdate = nil
+                    needsTextRebuild = false
+                    cachedLineCount = max(content.components(separatedBy: .newlines).count, 1)
+                    textView.attributedText = preparedText
+                    lineNumberView.updateForContent(content)
+                    updateLineNumberView()
+                    return
+                }
                 guard oldValue != content || needsTextRebuild else { return }
                 needsTextRebuild = false
                 cachedLineCount = max(content.components(separatedBy: .newlines).count, 1)
@@ -47,6 +58,20 @@ import Litext
                 lineNumberView.updateForContent(content)
                 updateLineNumberView()
             }
+        }
+
+        func setPreparedContent(
+            _ content: String,
+            language: String,
+            highlightMap: CodeHighlighter.HighlightMap,
+            renderedText: NSAttributedString,
+            theme: MarkdownTheme
+        ) {
+            self.theme = theme
+            self.language = language
+            self.highlightMap = highlightMap
+            preparedTextForNextContentUpdate = renderedText
+            self.content = content
         }
 
         private var cachedLineCount: Int = 1
@@ -218,8 +243,19 @@ import Litext
             }
         }
 
+        private var preparedTextForNextContentUpdate: NSAttributedString?
+
         var content: String = "" {
             didSet {
+                if let preparedText = preparedTextForNextContentUpdate {
+                    preparedTextForNextContentUpdate = nil
+                    needsTextRebuild = false
+                    cachedLineCount = max(content.components(separatedBy: .newlines).count, 1)
+                    textView.attributedText = preparedText
+                    lineNumberView.updateForContent(content)
+                    updateLineNumberView()
+                    return
+                }
                 guard oldValue != content || needsTextRebuild else { return }
                 needsTextRebuild = false
                 cachedLineCount = max(content.components(separatedBy: .newlines).count, 1)
@@ -227,6 +263,20 @@ import Litext
                 lineNumberView.updateForContent(content)
                 updateLineNumberView()
             }
+        }
+
+        func setPreparedContent(
+            _ content: String,
+            language: String,
+            highlightMap: CodeHighlighter.HighlightMap,
+            renderedText: NSAttributedString,
+            theme: MarkdownTheme
+        ) {
+            self.theme = theme
+            self.language = language
+            self.highlightMap = highlightMap
+            preparedTextForNextContentUpdate = renderedText
+            self.content = content
         }
 
         private var cachedLineCount: Int = 1

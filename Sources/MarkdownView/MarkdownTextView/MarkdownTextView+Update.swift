@@ -12,7 +12,7 @@ import Litext
     import UIKit
 
     extension MarkdownTextView {
-        func updateTextExecute() {
+        func updateTextExecute(using renderTemplate: MarkdownRenderTemplate? = nil) {
             assert(Thread.isMainThread)
 
             var oldViews: Set<UIView> = .init()
@@ -32,7 +32,22 @@ import Litext
             viewProvider.reorderViews(matching: contextViews)
             contextViews.removeAll()
 
-            let artifacts = TextBuilder.build(view: self, viewProvider: viewProvider)
+            let artifacts: TextBuilder.BuildResult
+            if let prepared = renderTemplate?.build(
+                content: content,
+                theme: theme,
+                viewProvider: viewProvider
+            ) {
+                artifacts = prepared
+                currentRenderTemplate = renderTemplate
+            } else {
+                artifacts = TextBuilder.build(view: self, viewProvider: viewProvider)
+                currentRenderTemplate = MarkdownRenderTemplate(
+                    content: content,
+                    theme: theme,
+                    artifacts: artifacts
+                )
+            }
             textLabelView.attributedText = artifacts.document
             contextViews = artifacts.subviews
 
@@ -61,7 +76,7 @@ import Litext
     import AppKit
 
     extension MarkdownTextView {
-        func updateTextExecute() {
+        func updateTextExecute(using renderTemplate: MarkdownRenderTemplate? = nil) {
             assert(Thread.isMainThread)
 
             var oldViews: Set<NSView> = .init()
@@ -81,7 +96,22 @@ import Litext
             viewProvider.reorderViews(matching: contextViews)
             contextViews.removeAll()
 
-            let artifacts = TextBuilder.build(view: self, viewProvider: viewProvider)
+            let artifacts: TextBuilder.BuildResult
+            if let prepared = renderTemplate?.build(
+                content: content,
+                theme: theme,
+                viewProvider: viewProvider
+            ) {
+                artifacts = prepared
+                currentRenderTemplate = renderTemplate
+            } else {
+                artifacts = TextBuilder.build(view: self, viewProvider: viewProvider)
+                currentRenderTemplate = MarkdownRenderTemplate(
+                    content: content,
+                    theme: theme,
+                    artifacts: artifacts
+                )
+            }
             textLabelView.attributedText = artifacts.document
             contextViews = artifacts.subviews
 
