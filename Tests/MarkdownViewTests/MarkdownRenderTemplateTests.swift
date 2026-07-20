@@ -71,6 +71,23 @@ struct MarkdownRenderTemplateTests {
     }
 
     @MainActor
+    @Test("Immediate replacement preserves its throttle subscriptions")
+    func immediateReplacementPreservesThrottleSubscriptions() async throws {
+        let view = MarkdownTextView()
+        let subscriptionIDs = Set(view.cancellables.map(ObjectIdentifier.init))
+        let pending = MarkdownContent(markdown: "Pending")
+        let immediate = MarkdownContent(markdown: "Immediate")
+
+        view.setContent(pending)
+        view.setContentImmediately(immediate)
+        try await Task.sleep(for: .milliseconds(100))
+
+        #expect(Set(view.cancellables.map(ObjectIdentifier.init)) == subscriptionIDs)
+        #expect(view.content === immediate)
+        #expect(view.textLabelView.attributedText.string == "Immediate\n")
+    }
+
+    @MainActor
     @Test("View-relative drawing content does not produce a template")
     func viewRelativeDrawingContentDoesNotProduceTemplate() {
         let view = MarkdownTextView()

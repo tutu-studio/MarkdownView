@@ -8,6 +8,11 @@ import CoreText
 import Litext
 import MarkdownParser
 
+struct MarkdownContentUpdate {
+    let generation: UInt64
+    let content: MarkdownContent
+}
+
 #if canImport(UIKit)
     import UIKit
 
@@ -40,7 +45,8 @@ import MarkdownParser
 
         var contextViews: [UIView] = []
         var cancellables = Set<AnyCancellable>()
-        let contentSubject = CurrentValueSubject<MarkdownContent, Never>(.init())
+        let contentSubject = PassthroughSubject<MarkdownContentUpdate, Never>()
+        var contentGeneration: UInt64 = 0
         public var throttleInterval: TimeInterval? = 1 / 20 { // x fps
             didSet { setupCombine() }
         }
@@ -98,16 +104,18 @@ import MarkdownParser
             using template: MarkdownRenderTemplate?
         ) {
             assert(Thread.isMainThread)
-            resetCombine()
-            contentSubject.send(content)
+            contentGeneration &+= 1
             use(content, renderTemplate: template)
-            setupCombine()
         }
 
         /// Replaces the displayed content, coalesced by ``throttleInterval``.
         /// Safe to call at high frequency (e.g. while streaming).
         public func setContent(_ content: MarkdownContent) {
-            contentSubject.send(content)
+            contentGeneration &+= 1
+            contentSubject.send(MarkdownContentUpdate(
+                generation: contentGeneration,
+                content: content
+            ))
         }
 
         /// Parses and displays markdown text in one step.
@@ -129,10 +137,8 @@ import MarkdownParser
 
         public func reset() {
             assert(Thread.isMainThread)
-            resetCombine()
-            contentSubject.send(.init())
+            contentGeneration &+= 1
             use(.init())
-            setupCombine()
         }
 
         @available(*, deprecated, renamed: "trackedScrollView")
@@ -173,7 +179,8 @@ import MarkdownParser
 
         var contextViews: [NSView] = []
         var cancellables = Set<AnyCancellable>()
-        let contentSubject = CurrentValueSubject<MarkdownContent, Never>(.init())
+        let contentSubject = PassthroughSubject<MarkdownContentUpdate, Never>()
+        var contentGeneration: UInt64 = 0
         public var throttleInterval: TimeInterval? = 1 / 20 { // x fps
             didSet { setupCombine() }
         }
@@ -241,16 +248,18 @@ import MarkdownParser
             using template: MarkdownRenderTemplate?
         ) {
             assert(Thread.isMainThread)
-            resetCombine()
-            contentSubject.send(content)
+            contentGeneration &+= 1
             use(content, renderTemplate: template)
-            setupCombine()
         }
 
         /// Replaces the displayed content, coalesced by ``throttleInterval``.
         /// Safe to call at high frequency (e.g. while streaming).
         public func setContent(_ content: MarkdownContent) {
-            contentSubject.send(content)
+            contentGeneration &+= 1
+            contentSubject.send(MarkdownContentUpdate(
+                generation: contentGeneration,
+                content: content
+            ))
         }
 
         /// Parses and displays markdown text in one step.
@@ -272,10 +281,8 @@ import MarkdownParser
 
         public func reset() {
             assert(Thread.isMainThread)
-            resetCombine()
-            contentSubject.send(.init())
+            contentGeneration &+= 1
             use(.init())
-            setupCombine()
         }
 
         @available(*, deprecated, renamed: "trackedScrollView")

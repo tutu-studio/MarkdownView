@@ -27,16 +27,19 @@ extension MarkdownTextView {
         resetCombine()
         if let throttleInterval {
             contentSubject
-                .dropFirst()
                 .throttle(for: .seconds(throttleInterval), scheduler: DispatchQueue.main, latest: true)
-                .sink { [weak self] content in self?.use(content) }
+                .sink { [weak self] update in self?.apply(update) }
                 .store(in: &cancellables)
         } else {
             contentSubject
-                .dropFirst()
-                .sink { [weak self] content in self?.use(content) }
+                .sink { [weak self] update in self?.apply(update) }
                 .store(in: &cancellables)
         }
+    }
+
+    private func apply(_ update: MarkdownContentUpdate) {
+        guard update.generation == contentGeneration else { return }
+        use(update.content)
     }
 
     func use(
